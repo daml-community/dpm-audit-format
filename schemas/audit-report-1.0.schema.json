@@ -1,0 +1,60 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Audit Report, version 1.0",
+  "description": "A single audit, by one auditor, of one DAR, named by the DAR's digest. The DARs in its dependency closure are audited separately. See docs/audit-report-1.0.md.",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "version": { "type": "string", "enum": ["1.0"] },
+    "audit-id": { "type": "string", "format": "uuid" },
+    "auditor": { "type": "string", "minLength": 1 },
+    "auditor-fingerprint": { "$ref": "#/definitions/fingerprint" },
+    "dar-hash": { "$ref": "#/definitions/sha256Hash" },
+    "source": {
+      "type": "object",
+      "description": "The source code that was audited, and where it can be found.",
+      "additionalProperties": false,
+      "properties": {
+        "hash": { "$ref": "#/definitions/sha256Hash" },
+        "closed": { "type": "boolean" },
+        "url": { "type": "string", "format": "uri" },
+        "rev": { "$ref": "#/definitions/gitRevision" }
+      },
+      "required": ["hash"],
+      "dependencies": { "url": ["rev"], "rev": ["url"] }
+    },
+    "assessment": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "date": { "type": "string", "format": "date-time" },
+        "decision": { "type": "string", "enum": ["passed", "failed"] },
+        "message": { "type": "string" }
+      },
+      "required": ["date", "decision", "message"]
+    }
+  },
+  "required": [
+    "version",
+    "audit-id",
+    "auditor",
+    "auditor-fingerprint",
+    "dar-hash",
+    "source",
+    "assessment"
+  ],
+  "definitions": {
+    "sha256Hash": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}$"
+    },
+    "gitRevision": {
+      "type": "string",
+      "pattern": "^([0-9a-f]{40}|[0-9a-f]{64})$"
+    },
+    "fingerprint": {
+      "type": "string",
+      "pattern": "^[0-9A-F]{40}$"
+    }
+  }
+}
