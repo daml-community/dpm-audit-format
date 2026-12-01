@@ -46,7 +46,7 @@ A report is valid when all of these hold:
 
 A report that fails check 1, 2 or 3 makes the repository unreadable, as above. A report that fails check 4 or 5 is only invalid itself.
 
-For check 4, the time of the signature is the time stored in the signature, which the signer sets. A verifier relies on the identity repository to accept a report only when it is signed with the auditor's current key, so that a key that has expired can't add a report with an earlier date.
+For check 4, the time of the signature is the time stored in the signature, which the signer sets. A verifier relies on the identity repository to accept a report only when it is signed with the auditor's current key, so that a key that has expired can't add a report with an earlier date. In [dpm-identity](https://github.com/daml-community/dpm-identity), a required CI check enforces this on every pull request to `master`: the key must be registered without a `revoke.json`, and neither it nor the subkey that made the signature may have expired when the check runs. The [README](https://github.com/daml-community/dpm-identity/blob/af4e0128af3a02e6b0eecb2785bccc7fb0af7812/README.md#audits-are-signed-with-current-keys) describes the check.
 
 `gpgv` accepts a signature by a key that has since expired, and exits with 0. Its status output tells the two cases apart: `GOODSIG` for a key that hasn't expired, and `EXPKEYSIG` for one that has, with the time of the signature in `VALIDSIG` and the expiry in `KEYEXPIRED`:
 
