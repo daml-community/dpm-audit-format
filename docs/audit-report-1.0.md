@@ -132,6 +132,8 @@ gpg --dearmor < identities/<auditor>/<auditor-fingerprint>/key.asc > auditor.gpg
 gpgv --keyring ./auditor.gpg <report>.json.sig <report>.json
 ```
 
+`gpgv` also accepts a signature by a key that has since expired. [Verifying audit reports](verification.md) says when such a signature counts.
+
 ## Location in the identity repository
 
 A report and its signature are stored in the identity repository under:
@@ -145,12 +147,9 @@ audits/dars/<hex>/<name>.json.sig
 
 ## Verification
 
-A verifier checks a report as follows. If any check fails, the report is invalid.
+A report of this version is valid against [`schemas/audit-report-1.0.schema.json`](../schemas/audit-report-1.0.schema.json), and is about the DAR whose SHA-256 is its `dar-hash`.
 
-1. The report is valid against the schema for its `version`. A verifier refuses a version it doesn't know.
-2. The key at `identities/<auditor>/<auditor-fingerprint>/key.asc` exists in the identity repository. A verifier doesn't look for the fingerprint under other identities.
-3. The detached signature is a good signature by that key over the report.
-4. `dar-hash` is the SHA-256 of the DAR being checked.
+Whether a report applies to a DAR also depends on the identity repository: the auditor's key, the signature, and revocations of the report or of the auditor's identity. [Verifying audit reports](verification.md) describes these checks, for every version of the format.
 
 ## Versioning
 
@@ -158,7 +157,8 @@ A verifier checks a report as follows. If any check fails, the report is invalid
 
 - A later version may add, remove or change the meaning of fields. It must never reuse an existing version number for a different structure.
 - Any change to the fields, including adding an optional one, needs a new version. Reports are signed and can't be edited, so a change within a version could make existing reports invalid.
-- Each version has its own specification, `docs/audit-report-<version>.md`, and its own schema, `schemas/audit-report-<version>.schema.json`. Once a version is published, neither file changes.
+- Each version has its own specification, `docs/audit-report-<version>.md`, and its own schema, `schemas/audit-report-<version>.schema.json`. Once a version is published, neither file changes the format.
+- The rules for verifying reports against the identity repository are in [`docs/verification.md`](verification.md). They aren't part of a version, and can change for every version at once.
 
 ## Design notes
 
